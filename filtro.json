@@ -1,0 +1,12 @@
+{
+ "_nota": "Categorías del bot. Una noticia se manda si su título o resumen contiene alguna palabra de alguna categoría (sin distinguir mayúsculas). 'excluir' la descarta siempre (apuestas, etc.).",
+ "categorias": [
+  {"icono": "🔥", "nombre": "POLÉMICA", "palabras": ["fine", "fined", "suspend", "suspension", "banned", "punish", "discipline", "controvers", "slam", "rips", "blasts", "criticiz", "outrage", "fight", "brawl", "ejected", "arrest", "lawsuit", "investigat", "appeal", "refuses", "won't", "feud", "accus", "officiat", "referee", "penalt", "NFLPA", "union", "angry", "furious", "embarrass", "humiliat", "multa", "sanci", "suspend", "polémic", "critica", "pelea", "expuls", "árbitr", "investiga"]},
+  {"icono": "🚑", "nombre": "LESIONES", "palabras": ["injur", "torn", "ACL", "out for season", "season-ending", "surgery", "concussion", "fracture", "IR ", "injured reserve", "carted off", "blood clot", "lesi", "operación", "rotura", "temporada acabada"]},
+  {"icono": "💼", "nombre": "DESPIDOS Y FICHAJES", "palabras": ["fired", "firing", "hot seat", "coaching change", "trade", "traded", "released", "waive", "cut ", "signs", "signed", "sign ", "claimed", "benched", "bench", "retire", "hire", "hired", "despid", "fichaj", "traspas", "cortado", "retira", "banquillo"]},
+  {"icono": "💰", "nombre": "DINERO", "palabras": ["contract", "extension", "million", "salary", "paid", "owner", "franchise tag", "holdout", "record deal", "contrato", "millones", "sueldo", "dueño"]},
+  {"icono": "🏆", "nombre": "RÉCORDS Y PARTIDAZOS", "palabras": ["record", "historic", "history", "first time", "comeback", "upset", "walk-off", "game-winning", "overtime", "unbeaten", "winless", "milestone", "récord", "histórico", "remontada", "sorpresa", "prórroga"]},
+  {"icono": "⭐", "nombre": "FAMOSOS", "palabras": ["Taylor Swift", "Swift", "Kelce", "Mahomes", "Brady", "Rodgers", "Belichick", "Jerry Jones", "Prime", "Deion", "Shedeur", "Travis Hunter", "celebrity", "wedding", "pregnan"]}
+ ],
+ "excluir": ["odds", "betting", "bet ", "bets", "parlay", "sportsbook", "picks against the spread", "best bets", "prediction", "predict", "props", "fantasy", "DFS", "apuesta", "pronóstico", "cuotas", "mock draft"]
+}

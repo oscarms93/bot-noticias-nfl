@@ -1,0 +1,34 @@
+name: Noticias NFL
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"     # cada 15 minutos (GitHub puede retrasarlo unos minutos)
+  workflow_dispatch: {}        # botón para lanzarlo a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: noticias
+  cancel-in-progress: false
+
+jobs:
+  noticias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Buscar y mandar noticias
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python bot.py
+      - name: Guardar lo enviado
+        run: |
+          git config user.name "bot-noticias"
+          git config user.email "bot-noticias@users.noreply.github.com"
+          git add enviados.json
+          git diff --cached --quiet || (git commit -m "Noticias enviadas" && git push)
