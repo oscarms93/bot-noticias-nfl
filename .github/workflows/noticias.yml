@@ -1,8 +1,13 @@
 name: Noticias NFL
 
+# El reloj de GitHub es poco fiable en cuentas gratuitas (se salta muchas ejecuciones programadas).
+# Por eso cada ejecución se queda viva ~5 h 50 min y revisa las noticias cada 10 min.
+# Las programaciones de abajo solo sirven para volver a arrancarla; si coinciden con una que ya
+# está en marcha, esperan su turno (concurrency) y GitHub descarta las sobrantes.
+
 on:
   schedule:
-    - cron: "*/15 * * * *"     # cada 15 minutos (GitHub puede retrasarlo unos minutos)
+    - cron: "7,37 * * * *"     # minutos poco concurridos; basta con que GitHub acierte de vez en cuando
   workflow_dispatch: {}        # botón para lanzarlo a mano
 
 permissions:
@@ -15,20 +20,27 @@ concurrency:
 jobs:
   noticias:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Buscar y mandar noticias
+      - name: Buscar y mandar noticias cada 10 min (≈5 h 50 min)
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python bot.py
-      - name: Guardar lo enviado
         run: |
           git config user.name "bot-noticias"
           git config user.email "bot-noticias@users.noreply.github.com"
-          git add enviados.json
-          git diff --cached --quiet || (git commit -m "Noticias enviadas" && git push)
+          FIN=$((SECONDS + 350*60))
+          while [ $SECONDS -lt $FIN ]; do
+            echo "=== Pasada $(date -u +%H:%M) UTC"
+            git pull --rebase -q origin main || true      # recoge cambios de filtro.json o del código
+            python bot.py || echo "  ✗ la pasada falló; se reintenta en 10 min"
+            git add enviados.json
+            git diff --cached --quiet || (git commit -q -m "Noticias enviadas" && git push -q origin HEAD:main) \
+              || echo "  ✗ no se pudo guardar enviados.json"
+            [ $((SECONDS + 600)) -lt $FIN ] || break
+            sleep 600
+          done
