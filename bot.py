@@ -90,16 +90,38 @@ def parecida(t, vistos):
     return False
 
 
+def _google(t):
+    u = ("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q="
+         + urllib.parse.quote(t))
+    return "".join(x[0] for x in json.loads(leer(u))[0] if x[0])
+
+
+def _mymemory(t):
+    u = "https://api.mymemory.translated.net/get?langpair=en|es&q=" + urllib.parse.quote(t[:480])
+    d = json.loads(leer(u))
+    r = html.unescape(d.get("responseData", {}).get("translatedText") or "")
+    if d.get("responseStatus") != 200 or not r or "MYMEMORY WARNING" in r.upper():
+        raise ValueError(r or "sin respuesta")
+    return r
+
+
 def traducir(t):
-    if re.search(r"[áéíóúñ¿¡]| tras | de la | del ", t):     # ya está en español (ESPN Deportes)
+    """Al español. Google (3 intentos con espera) y, si falla, MyMemory. Devuelve None si nadie traduce."""
+    if not t or re.search(r"[áéíóúñ¿¡]| tras | de la | del ", t):     # ya está en español (ESPN Deportes)
         return t
+    for intento in range(3):
+        try:
+            r = _google(t)
+            if r:
+                return r
+        except Exception as e:
+            print(f"  ✗ Google ({intento + 1}): {e}")
+        time.sleep(2 * (intento + 1))
     try:
-        u = ("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&q="
-             + urllib.parse.quote(t))
-        d = json.loads(leer(u))
-        return "".join(x[0] for x in d[0] if x[0]) or t
-    except Exception:
-        return t
+        return _mymemory(t)
+    except Exception as e:
+        print(f"  ✗ MyMemory: {e}")
+    return None
 
 
 def telegram(texto):
@@ -140,11 +162,21 @@ def main():
     for n, cats in nuevas[-MAX_POR_PASADA:]:
         etiqueta = " ".join(c["icono"] for c in cats[:3]) + " " + cats[0]["nombre"]
         es = traducir(n["titulo"])
+        resumen = n["resumen"]
+        if resumen and resumen.lower() != n["titulo"].lower():
+            resumen = traducir(resumen[:300]) if es else None
+        else:
+            resumen = None
         hora = n["fecha"].astimezone(timezone(timedelta(hours=1))).strftime("%H:%M")
-        msg = f"{etiqueta} · {n['fuente']} · {hora}\n<b>{html.escape(es)}</b>"
-        if es != n["titulo"]:
-            msg += f"\n<i>{html.escape(n['titulo'])}</i>"
+        if es:
+            msg = f"{etiqueta} · {n['fuente']} · {hora}\n<b>{html.escape(es)}</b>"
+            if resumen:
+                msg += f"\n{html.escape(resumen)}"
+        else:   # ningún traductor respondió: se avisa en vez de colarlo en inglés sin más
+            msg = (f"{etiqueta} · {n['fuente']} · {hora}\n<b>{html.escape(n['titulo'])}</b>"
+                   f"\n<i>(sin traducir: el traductor no respondió)</i>")
         msg += f"\n{n['enlace']}"
+        es = es or n["titulo"]
         print("→", etiqueta, "|", es)
         if not simular:
             telegram(msg)
